@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Amway Manager CR",
+  "short_name": "Amway Manager",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1710",
+  "theme_color": "#111d13",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
