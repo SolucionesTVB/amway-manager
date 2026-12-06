@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Amway Manager CR</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#111d13" />
+    <script>
+      window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        window.amwayInstallPrompt = e;
+        window.dispatchEvent(new Event('amway-install-ready'));
+      });
+      window.addEventListener('appinstalled', function() {
+        window.amwayInstallPrompt = null;
+        window.dispatchEvent(new Event('amway-installed'));
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
