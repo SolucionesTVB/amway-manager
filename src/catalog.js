@@ -116,6 +116,7 @@ export const CATALOG = [
   { id:"124111", name:"Refrescante Bucal en Spray",             cat:"Cuidado Oral",    precioEmp:2775,   precioCliente:3563  },
   { id:"124112", name:"Hilo Dental Multiacción",                cat:"Cuidado Oral",    precioEmp:4590,   precioCliente:6100  },
   // HOGAR
+  { id:"110483", name:"Botella con Pistola Rociadora", cat:"Hogar", precioEmp:1427.56, precioCliente:1832.99 },
   { id:"109849", name:"SA8 Premium Detergente en Polvo 3K",     cat:"Hogar",           precioEmp:27256,  precioCliente:35000 },
   { id:"110403", name:"SA8 Aerosol Prelavado Quita Manchas",    cat:"Hogar",           precioEmp:7975,   precioCliente:10241 },
   { id:"110480", name:"SA8 Suavizante Concentrado Ropa 1L",     cat:"Hogar",           precioEmp:8563,   precioCliente:10996 },
