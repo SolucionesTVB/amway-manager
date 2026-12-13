@@ -206,7 +206,7 @@ function PedidoCard({o,expanded,setExpanded,selected,toggleSelect,toggle,deleteO
             <div style={{display:'flex',gap:8}}>
               <button onClick={()=>setEditing(o)} style={{display:'flex',alignItems:'center',gap:6,background:'#166534',color:'white',border:'none',borderRadius:8,padding:'9px 14px',cursor:'pointer',fontSize:13,fontFamily:'sans-serif',fontWeight:600}}>Editar pedido</button>
               <button onClick={()=>sharePdf([o])} style={{background:'#25D366',color:'#103b24',border:0,borderRadius:8,padding:'9px 14px',cursor:'pointer',fontWeight:700}}>Enviar a Rafa</button>
-              <button onClick={()=>clientPdf(o)} style={{background:'#2563eb',color:'white',border:0,borderRadius:8,padding:'9px 14px',cursor:'pointer',fontWeight:700}}>Pedido del cliente</button>
+              <button onClick={()=>clientPdf(o)} style={{background:'#2563eb',color:'white',border:0,borderRadius:8,padding:'9px 14px',cursor:'pointer',fontWeight:700}}>Imprimir recibo</button>
             </div>
             <button onClick={()=>deleteOrder(o.id)} style={{...btn.danger,fontSize:13,padding:'8px 16px'}}>Eliminar</button>
           </div>
@@ -265,11 +265,21 @@ export default function Orders({showToast}) {
     try{
       const response=await fetch('/api/order-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderIds:[o.id],mode:'cliente'})})
       if(!response.ok)throw Error((await response.json()).error||'Error al crear el documento')
-      const file=new File([await pngFromResponse(response)],'pedido-'+o.client_name.replace(/[^a-zA-Z0-9]/g,'-')+'.png',{type:'image/png'})
-      if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:'Pedido de '+o.client_name})
-      else if(navigator.clipboard?.write && window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);showToast('Imagen del cliente copiada. Pegala en WhatsApp con Cmd+V')}
-      else {const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);showToast('Imagen descargada para compartir con el cliente')}
-    }catch(e){if(e.name!=='AbortError')showToast(e.message||'Error del documento','error')}
+      const blob=await pngFromResponse(response)
+      const url=URL.createObjectURL(blob)
+      const frame=document.createElement('iframe')
+      frame.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none'
+      document.body.appendChild(frame)
+      const doc=frame.contentDocument
+      doc.open()
+      doc.write('<!doctype html><html><head><title>Recibo del cliente</title><style>@page{margin:10mm}body{margin:0;text-align:center}img{max-width:100%;max-height:260mm;object-fit:contain}</style></head><body></body></html>')
+      doc.close()
+      const img=doc.createElement('img')
+      const cleanup=()=>{frame.remove();URL.revokeObjectURL(url)}
+      img.onerror=()=>{cleanup();showToast('No se pudo cargar el recibo','error')}
+      img.onload=()=>{try{frame.contentWindow.addEventListener('afterprint',cleanup,{once:true});frame.contentWindow.focus();frame.contentWindow.print()}catch(e){cleanup();showToast('No se pudo abrir la impresión','error')}}
+      doc.body.appendChild(img);img.src=url
+    }catch(e){showToast(e.message||'Error del documento','error')}
   }
   const activos=orders.filter(o=>!esCerrado(o))
   const archivados=orders.filter(o=>esCerrado(o))
@@ -316,7 +326,7 @@ export default function Orders({showToast}) {
               <strong style={{color:'#dbeafe'}}>2. Envío a cada cliente</strong>
               <div style={{color:'#9cb9e8',fontSize:12,marginTop:6}}>Cada cliente recibe sus productos y precio de venta</div>
               <div style={{fontSize:24,fontWeight:700,color:'#93c5fd',margin:'12px 0'}}>{fmt(calcSel.totalIVAI)}</div>
-              {selectedOrders.map(o=><button key={o.id} onClick={()=>clientPdf(o)} style={{width:'100%',background:'#1d4ed8',color:'white',border:0,borderRadius:8,padding:10,marginTop:7,cursor:'pointer',textAlign:'left'}}>{o.client_name} · {fmt(o.total)} · Compartir</button>)}
+              {selectedOrders.map(o=><button key={o.id} onClick={()=>clientPdf(o)} style={{width:'100%',background:'#1d4ed8',color:'white',border:0,borderRadius:8,padding:10,marginTop:7,cursor:'pointer',textAlign:'left'}}>{o.client_name} · {fmt(o.total)} · Imprimir recibo</button>)}
             </div>
             <div style={{background:'#28200f',border:'1px solid #765d28',borderRadius:12,padding:16}}>
               <strong style={{color:'#fde68a'}}>3. Mi ganancia</strong>
